@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>図工鑑賞カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --paper:#FAF5E9;
+    --paper-deep:#F1E9D6;
+    --ink:#2E2A22;
+    --ink-soft:#6b6252;
+    --gold:#B9924A;
+    --gold-deep:#8f6f2f;
+    --c-color:#E8734A;
+    --c-color-bg:#FBEAE1;
+    --c-shape:#2E7C8C;
+    --c-shape-bg:#E4F1F1;
+    --c-image:#7E5BA6;
+    --c-image-bg:#ECE4F5;
+    --line:#e3d9c2;
+    --radius:16px;
+    --shadow:0 4px 16px rgba(60,45,10,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:"Zen Maru Gothic",sans-serif;-webkit-font-smoothing:antialiased;}
+  body{
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(232,115,74,0.05) 0, transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(126,91,166,0.05) 0, transparent 40%);
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 80px;}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 4px 18px;border-bottom:2px dashed var(--line);margin-bottom:20px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .mark{
+    width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--c-color),var(--c-shape),var(--c-image));
+    display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--shadow);flex-shrink:0;
+  }
+  .brand h1{font-size:20px;margin:0;font-weight:900;letter-spacing:.02em;}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--ink-soft);}
+  .gear{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink-soft);cursor:pointer;font-family:inherit;}
+  .gear:hover{background:var(--paper-deep);}
+
+  nav.tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+  nav.tabs button{
+    flex:1;min-width:140px;padding:12px 10px;border-radius:14px;border:2px solid var(--line);background:#fff;
+    font-family:inherit;font-size:14px;font-weight:700;color:var(--ink-soft);cursor:pointer;transition:.15s;
+  }
+  nav.tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  nav.tabs button:hover:not(.active){border-color:var(--gold);color:var(--ink);}
+
+  .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:20px;border:1px solid var(--line);}
+  h2.section-title{font-size:18px;margin:0 0 4px;font-weight:900;}
+  .lead{color:var(--ink-soft);font-size:13.5px;margin:0 0 18px;line-height:1.7;}
+
+  select, input[type=text], textarea{
+    font-family:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);
+    background:var(--paper);width:100%;color:var(--ink);
+  }
+  select:focus, input:focus, textarea:focus{outline:2px solid var(--gold);outline-offset:1px;}
+  label.field-label{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);margin:0 0 6px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+  @media (max-width:640px){.row2{grid-template-columns:1fr;}}
+
+  .cat-block{border-radius:14px;padding:16px;margin-bottom:16px;}
+  .cat-block.color{background:var(--c-color-bg);}
+  .cat-block.shape{background:var(--c-shape-bg);}
+  .cat-block.image{background:var(--c-image-bg);}
+  .cat-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .cat-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+  .cat-block.color .cat-dot{background:var(--c-color);}
+  .cat-block.shape .cat-dot{background:var(--c-shape);}
+  .cat-block.image .cat-dot{background:var(--c-image);}
+  .cat-title{font-weight:900;font-size:15px;}
+  .cat-sub{font-size:12px;color:var(--ink-soft);margin-left:auto;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{
+    border:1.5px solid rgba(0,0,0,0.12);background:#fff;border-radius:999px;padding:8px 14px;font-size:13.5px;
+    cursor:pointer;font-family:inherit;font-weight:500;color:var(--ink);transition:.12s;
+  }
+  .cat-block.color .chip.selected{background:var(--c-color);border-color:var(--c-color);color:#fff;}
+  .cat-block.shape .chip.selected{background:var(--c-shape);border-color:var(--c-shape);color:#fff;}
+  .cat-block.image .chip.selected{background:var(--c-image);border-color:var(--c-image);color:#fff;}
+  .chip:hover{border-color:var(--gold);}
+
+  .btn{
+    font-family:inherit;font-weight:800;font-size:15px;padding:13px 22px;border-radius:12px;border:none;
+    cursor:pointer;transition:.15s;
+  }
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-primary:hover{background:#463f2f;}
+  .btn-primary:disabled{background:#ccc;cursor:not-allowed;}
+  .btn-ghost{background:none;border:1.5px solid var(--line);color:var(--ink-soft);}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--ink);}
+  .msg{font-size:13px;padding:10px 14px;border-radius:10px;margin-bottom:14px;}
+  .msg.warn{background:#FBEAE1;color:#a13a10;}
+  .msg.ok{background:#E4F1E4;color:#2b6b2b;}
+
+  /* gallery */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+  .stu-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.15s;}
+  .stu-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+  .stu-card .name{font-weight:800;font-size:15px;margin-bottom:6px;}
+  .stu-card .count{font-size:12px;color:var(--ink-soft);margin-bottom:8px;}
+  .tagline{display:flex;flex-wrap:wrap;gap:4px;}
+  .tag{font-size:10.5px;padding:3px 8px;border-radius:999px;background:var(--paper-deep);color:var(--ink-soft);}
+
+  .detail-panel{margin-top:18px;}
+  .eval-item{border-left:4px solid var(--gold);background:var(--paper);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:10px;}
+  .eval-item .who{font-weight:800;font-size:13.5px;margin-bottom:6px;}
+  .eval-item .comment{font-size:13.5px;margin-top:6px;color:var(--ink);}
+  .mini-chip{display:inline-block;font-size:11.5px;padding:3px 9px;border-radius:999px;margin:2px 4px 2px 0;color:#fff;}
+
+  /* award grid */
+  .award-card{background:linear-gradient(160deg,#fff,var(--paper-deep));border:1.5px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:.15s;text-align:center;}
+  .award-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+  .award-card .name{font-size:13px;color:var(--ink-soft);margin-bottom:4px;}
+  .award-card .title{font-weight:900;font-size:16px;color:var(--gold-deep);line-height:1.4;}
+  .award-card .pending{font-size:12.5px;color:#b5ab94;font-style:italic;}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(30,25,15,0.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;}
+  .modal{background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:26px;}
+  .modal h3{margin:0 0 4px;font-size:18px;}
+  .close-x{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:var(--ink-soft);}
+
+  .roster-editor{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0;}
+  .roster-row{display:flex;gap:8px;align-items:center;padding:4px 0;}
+  .roster-row input{flex:1;}
+  .roster-row button{background:none;border:none;color:#c04;cursor:pointer;font-size:13px;}
+
+  /* certificate */
+  #certModal .modal{max-width:760px;}
+  .cert-wrap{background:linear-gradient(160deg,#FFFDF7,#F6EBD2);border:10px solid #fff;box-shadow:0 0 0 3px var(--gold), 0 0 0 6px #fff, 0 0 0 8px var(--gold-deep);
+    padding:50px 40px;text-align:center;font-family:"Shippori Mincho",serif;position:relative;aspect-ratio:210/297;max-width:480px;margin:0 auto;}
+  .cert-wrap::before, .cert-wrap::after{content:"";position:absolute;width:34px;height:34px;border:2px solid var(--gold);opacity:.55;}
+  .cert-wrap::before{top:14px;left:14px;border-right:none;border-bottom:none;}
+  .cert-wrap::after{bottom:14px;right:14px;border-left:none;border-top:none;}
+  .cert-eyebrow{font-size:13px;letter-spacing:.3em;color:var(--gold-deep);margin-bottom:18px;}
+  .cert-name{font-size:24px;font-weight:800;margin-bottom:26px;}
+  .cert-name .sama{font-size:14px;margin-left:4px;font-weight:500;}
+  .cert-title{font-size:30px;font-weight:800;color:#5a3b12;margin:20px 0;line-height:1.5;}
+  .cert-body{font-size:13px;line-height:2;color:#4a4030;margin:22px 10px 30px;}
+  .cert-seal{width:70px;height:70px;border-radius:50%;border:3px solid #b5432f;color:#b5432f;display:flex;align-items:center;justify-content:center;
+    margin:0 auto;font-size:12px;font-weight:800;letter-spacing:.1em;transform:rotate(-8deg);opacity:.85;}
+  .cert-date{font-size:12px;color:var(--ink-soft);margin-top:10px;font-family:"Zen Maru Gothic",sans-serif;}
+
+  .print-actions{display:flex;gap:10px;justify-content:center;margin-top:20px;}
+
+  footer.note{font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:30px;line-height:1.8;}
+
+  @media print{
+    body *{visibility:hidden;}
+    #certModal, #certModal *{visibility:visible;}
+    #certModal{position:fixed;inset:0;background:#fff;padding:0;display:flex;align-items:center;justify-content:center;}
+    #certModal .modal{box-shadow:none;max-height:none;padding:0;max-width:none;width:auto;}
+    #certModal .close-x, #certModal .print-actions{display:none;}
+    #certModal h3, #certModal .modal>p{display:none;}
+    .cert-wrap{max-width:none;width:210mm;height:297mm;aspect-ratio:auto;}
+    @page{size:A4;margin:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">🎨</div>
+      <div>
+        <h1>図工鑑賞カード</h1>
+        <p>色・形・イメージで、友だちの作品のいいところを伝えよう</p>
+      </div>
+    </div>
+    <button class="gear" id="openSettings">⚙️ 名簿設定</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="write">📝 鑑賞カードを書く</button>
+    <button class="tab-btn" data-tab="gallery">🖼️ みんなの作品ギャラリー</button>
+    <button class="tab-btn" data-tab="award">🏅 名人賞状</button>
+  </nav>
+
+  <!-- WRITE TAB -->
+  <section id="tab-write">
+    <div class="card">
+      <h2 class="section-title">鑑賞カードを書く</h2>
+      <p class="lead">いいところを見つけて、あたたかい言葉で伝えよう。だいたい5分で書けます。</p>
+      <div id="writeMsgArea"></div>
+
+      <div class="row2">
+        <div>
+          <label class="field-label">あなたの名前</label>
+          <select id="evaluatorSelect"><option value="">選んでください</option></select>
+        </div>
+        <div>
+          <label class="field-label">だれの作品を見ますか？</label>
+          <select id="targetSelect"><option value="">選んでください</option></select>
+        </div>
+      </div>
+
+      <div id="catBlocks"></div>
+
+      <label class="field-label">ひとことメッセージ（にんいで書いてね）</label>
+      <textarea id="commentInput" rows="2" placeholder="例：見ていて、あたたかい気もちになりました。"></textarea>
+
+      <div style="margin-top:18px;">
+        <button class="btn btn-primary" id="submitEval">この気持ちを届ける</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY TAB -->
+  <section id="tab-gallery" style="display:none;">
+    <div class="card">
+      <h2 class="section-title">みんなの作品ギャラリー</h2>
+      <p class="lead">クラスのみんなに、どんな評価が集まっているか見てみよう。名前をクリックすると、くわしく見られます。</p>
+      <div id="galleryGrid" class="grid"></div>
+      <div id="galleryDetail" class="detail-panel"></div>
+    </div>
+  </section>
+
+  <!-- AWARD TAB -->
+  <section id="tab-award" style="display:none;">
+    <div class="card">
+      <h2 class="section-title">名人賞状</h2>
+      <p class="lead">みんなから届いた評価をもとに、その人だけの「名人」の称号が生まれます。カードをクリックすると賞状を見られます。</p>
+      <div id="awardGrid" class="grid"></div>
+    </div>
+  </section>
+
+  <footer class="note">
+    このアプリのデータはクラスのみんなで共有されます。書いた鑑賞カードは、他の人も見ることができます。<br>
+    自分の名前・見る作品を選んでから書いてね。
+  </footer>
+</div>
+
+<!-- SETTINGS / ROSTER MODAL -->
+<div class="overlay" id="settingsOverlay" style="display:none;">
+  <div class="modal">
+    <button class="close-x" id="closeSettings">×</button>
+    <h3>名簿設定</h3>
+    <p class="lead">エクセルファイル（名簿）を読み込むか、手で名前を入力してください。ここで設定した名簿は、クラス全員と共有されます。</p>
+    <input type="file" id="xlsxInput" accept=".xlsx,.xls">
+    <div id="rosterMsg"></div>
+    <div class="roster-editor" id="rosterEditor"></div>
+    <button class="btn btn-ghost" id="addRosterRow" style="margin-bottom:12px;">＋ 名前を追加</button>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" id="saveRoster">名簿を保存する</button>
+      <button class="btn btn-ghost" id="closeSettings2">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- CERTIFICATE MODAL -->
+<div class="overlay" id="certModal" style="display:none;">
+  <div class="modal">
+    <button class="close-x" id="closeCert">×</button>
+    <h3>名人賞状</h3>
+    <p class="lead">「印刷する」から、そのまま印刷、または「PDFとして保存」でダウンロードできます。</p>
+    <div class="cert-wrap" id="certContent"></div>
+    <div class="print-actions">
+      <button class="btn btn-primary" id="printCert">🖨️ 印刷する</button>
+      <button class="btn btn-ghost" id="closeCert2">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- constants ---------------- */
+const CATS = {
+  color: {
+    label: '色', key:'color', accent:'#E8734A',
+    chips: ['あざやかな色','やさしい色あい','色の組み合わせが上手','グラデーションがきれい','あたたかい色づかい','さわやかな色','色のバランスが良い','元気な色']
+  },
+  shape: {
+    label: '形', key:'shape', accent:'#2E7C8C',
+    chips: ['形がユニーク','線がなめらか','大きさのバランスが良い','立体感がある','細かいところまでていねい','のびのびした形','形の組み合わせがおもしろい','ダイナミックな形']
+  },
+  image: {
+    label: 'イメージ', key:'image', accent:'#7E5BA6',
+    chips: ['見ていて楽しい気持ちになる','ものがたりが伝わってくる','発想がおもしろい','世界観が伝わる','見る人を引きつける','あたたかい気持ちになる','元気が出てくる','ふしぎな魅力がある']
+  }
+};
+
+const TITLE_POOLS = {
+  color: ['色づかい名人','カラーマジシャン','にじいろ名人','パレット名人','いろどりの達人','色の魔法使い','絵の具マイスター','いろいろ博士','あざやか色彩名人','カラーコーディネート名人'],
+  shape: ['かたち名人','フォルム博士','デザイン名人','かたちづくりの達人','ライン名人','形の魔法使い','立体づくり名人','かたちのアイデア王','シルエット名人','造形マイスター'],
+  image: ['そうぞう力名人','イメージの魔法使い','ひらめき名人','表現力名人','ものがたり名人','発想の天才','こころの絵描き名人','ふんわりイメージ名人','せかい観づくり名人','アイデアの泉名人'],
+  balanced: ['図工マスター','三拍子そろった名人','オールラウンド名人','なんでも名人','図工の達人','表現の魔法使い','パーフェクト名人','いいところいっぱい名人']
+};
+
+const NG_WORDS = ['だめ','ダメ','へた','下手','つまらない','きらい','嫌い','わるい','悪い','きたない','汚い','ひどい','うざい','きもい','ばか','馬鹿','あほ','アホ','くだらない','最低','いや、','しね','うるさい'];
+
+/* ---------------- state ---------------- */
+let roster = [];
+let selectedChips = { color:new Set(), shape:new Set(), image:new Set() };
+
+/* ---------------- storage helpers ---------------- */
+async function storeGet(key){
+  try{ const r = await window.storage.get(key, true); return r ? r.value : null; }
+  catch(e){ return null; }
+}
+async function storeSet(key, value){
+  try{ const r = await window.storage.set(key, value, true); return !!r; }
+  catch(e){ return false; }
+}
+function slug(name){ return name.trim().replace(/[\s\/\\'"]+/g,'_'); }
+function evalKey(target){ return 'evalsFor_' + slug(target); }
+
+/* ---------------- init ---------------- */
+async function init(){
+  const raw = await storeGet('roster_v1');
+  roster = raw ? JSON.parse(raw) : [];
+  populateSelects();
+  renderCatBlocks();
+  renderGallery();
+  renderAwards();
+  if(roster.length === 0){
+    openSettings();
+  }
+}
+
+function populateSelects(){
+  const evalSel = document.getElementById('evaluatorSelect');
+  const targetSel = document.getElementById('targetSelect');
+  evalSel.innerHTML = '<option value="">選んでください</option>' + roster.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  targetSel.innerHTML = '<option value="">選んでください</option>' + roster.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------------- write tab ---------------- */
+function renderCatBlocks(){
+  const el = document.getElementById('catBlocks');
+  el.innerHTML = Object.values(CATS).map(cat => `
+    <div class="cat-block ${cat.key}">
+      <div class="cat-head">
+        <span class="cat-dot"></span>
+        <span class="cat-title">${cat.label}</span>
+        <span class="cat-sub">いくつでも選べます</span>
+      </div>
+      <div class="chips" data-cat="${cat.key}">
+        ${cat.chips.map(c=>`<button type="button" class="chip" data-cat="${cat.key}" data-chip="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  el.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const cat = btn.dataset.cat, chip = btn.dataset.chip;
+      if(selectedChips[cat].has(chip)){ selectedChips[cat].delete(chip); btn.classList.remove('selected'); }
+      else { selectedChips[cat].add(chip); btn.classList.add('selected'); }
+    });
+  });
+}
+
+function showWriteMsg(text, type){
+  const area = document.getElementById('writeMsgArea');
+  area.innerHTML = `<div class="msg ${type}">${escapeHtml(text)}</div>`;
+  if(type==='ok') setTimeout(()=>{area.innerHTML='';}, 3500);
+}
+
+document.getElementById('submitEval').addEventListener('click', async ()=>{
+  const evaluator = document.getElementById('evaluatorSelect').value;
+  const target = document.getElementById('targetSelect').value;
+  const comment = document.getElementById('commentInput').value.trim();
+
+  if(!evaluator){ showWriteMsg('あなたの名前を選んでください。', 'warn'); return; }
+  if(!target){ showWriteMsg('だれの作品を見るか選んでください。', 'warn'); return; }
+  if(evaluator === target){ showWriteMsg('自分以外の作品を選んでください。', 'warn'); return; }
+  for(const key of ['color','shape','image']){
+    if(selectedChips[key].size === 0){
+      showWriteMsg(`「${CATS[key].label}」から、いいところを1つ以上選んでください。`, 'warn');
+      return;
+    }
+  }
+  if(comment && NG_WORDS.some(w=>comment.includes(w))){
+    showWriteMsg('やさしい言葉で書いてね。友だちのいいところを教えてください。', 'warn');
+    return;
+  }
+
+  const btn = document.getElementById('submitEval');
+  btn.disabled = true;
+
+  const key = evalKey(target);
+  const existingRaw = await storeGet(key);
+  const list = existingRaw ? JSON.parse(existingRaw) : [];
+  list.push({
+    evaluator,
+    colorChips: [...selectedChips.color],
+    shapeChips: [...selectedChips.shape],
+    imageChips: [...selectedChips.image],
+    comment,
+    ts: Date.now()
+  });
+  const ok = await storeSet(key, JSON.stringify(list));
+  btn.disabled = false;
+
+  if(ok){
+    showWriteMsg(`${target}さんに気持ちが届きました！`, 'ok');
+    selectedChips = { color:new Set(), shape:new Set(), image:new Set() };
+    renderCatBlocks();
+    document.getElementById('commentInput').value = '';
+    document.getElementById('targetSelect').value = '';
+    renderGallery();
+    renderAwards();
+  } else {
+    showWriteMsg('保存に失敗しました。もう一度お試しください。', 'warn');
+  }
+});
+
+/* ---------------- gallery tab ---------------- */
+async function renderGallery(){
+  const grid = document.getElementById('galleryGrid');
+  document.getElementById('galleryDetail').innerHTML = '';
+  if(roster.length === 0){ grid.innerHTML = '<p class="lead">まだ名簿が設定されていません。「⚙️ 名簿設定」から登録してください。</p>'; return; }
+  grid.innerHTML = roster.map(n=>`<div class="stu-card" data-name="${escapeHtml(n)}"><div class="name">${escapeHtml(n)}さん</div><div class="count">読み込み中…</div></div>`).join('');
+
+  for(const name of roster){
+    const raw = await storeGet(evalKey(name));
+    const list = raw ? JSON.parse(raw) : [];
+    const cardEl = grid.querySelector(`.stu-card[data-name="${cssEscape(name)}"]`);
+    if(!cardEl) continue;
+    const freq = topChipFreq(list);
+    cardEl.querySelector('.count').textContent = `${list.length}件の評価`;
+    if(freq.length){
+      const tagsHtml = freq.slice(0,3).map(([w])=>`<span class="tag">${escapeHtml(w)}</span>`).join('');
+      cardEl.insertAdjacentHTML('beforeend', `<div class="tagline">${tagsHtml}</div>`);
+    }
+    cardEl.addEventListener('click', ()=> showGalleryDetail(name, list));
+  }
+}
+
+function cssEscape(s){ return s.replace(/"/g,'\\"'); }
+
+function topChipFreq(list){
+  const freq = {};
+  list.forEach(e=>{
+    [...e.colorChips, ...e.shapeChips, ...e.imageChips].forEach(c=> freq[c] = (freq[c]||0)+1 );
+  });
+  return Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+}
+
+function chipCategoryColor(chip){
+  for(const cat of Object.values(CATS)){ if(cat.chips.includes(chip)) return cat.accent; }
+  return '#999';
+}
+
+function showGalleryDetail(name, list){
+  const el = document.getElementById('galleryDetail');
+  if(list.length === 0){
+    el.innerHTML = `<h2 class="section-title">${escapeHtml(name)}さんの作品</h2><p class="lead">まだ評価が届いていません。</p>`;
+    return;
+  }
+  const items = list.slice().sort((a,b)=>b.ts-a.ts).map(e=>{
+    const chips = [...e.colorChips, ...e.shapeChips, ...e.imageChips]
+      .map(c=>`<span class="mini-chip" style="background:${chipCategoryColor(c)}">${escapeHtml(c)}</span>`).join('');
+    return `<div class="eval-item">
+      <div class="who">${escapeHtml(e.evaluator)}さんより</div>
+      <div>${chips}</div>
+      ${e.comment ? `<div class="comment">${escapeHtml(e.comment)}</div>` : ''}
+    </div>`;
+  }).join('');
+  el.innerHTML = `<h2 class="section-title">${escapeHtml(name)}さんに届いた評価（${list.length}件）</h2>${items}`;
+}
+
+/* ---------------- award tab ---------------- */
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
+
+function computeTitle(name, list){
+  const counts = { color:0, shape:0, image:0 };
+  list.forEach(e=>{ counts.color+=e.colorChips.length; counts.shape+=e.shapeChips.length; counts.image+=e.imageChips.length; });
+  const total = counts.color+counts.shape+counts.image;
+  if(total === 0) return null;
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const cat = (sorted[0][1] - sorted[1][1] < 2) ? 'balanced' : sorted[0][0];
+  const pool = TITLE_POOLS[cat];
+  const title = pool[ hashStr(name+cat) % pool.length ];
+  const topChips = topChipFreq(list).slice(0,3).map(x=>x[0]);
+  return { title, topChips, total, evaluatorCount: new Set(list.map(e=>e.evaluator)).size };
+}
+
+async function renderAwards(){
+  const grid = document.getElementById('awardGrid');
+  if(roster.length === 0){ grid.innerHTML = '<p class="lead">まだ名簿が設定されていません。</p>'; return; }
+  grid.innerHTML = roster.map(n=>`<div class="award-card" data-name="${escapeHtml(n)}"><div class="name">${escapeHtml(n)}さん</div><div class="title">読み込み中…</div></div>`).join('');
+
+  for(const name of roster){
+    const raw = await storeGet(evalKey(name));
+    const list = raw ? JSON.parse(raw) : [];
+    const result = computeTitle(name, list);
+    const cardEl = grid.querySelector(`.award-card[data-name="${cssEscape(name)}"]`);
+    if(!cardEl) continue;
+    if(!result){
+      cardEl.querySelector('.title').outerHTML = '<div class="pending">みんなの鑑賞を待っています</div>';
+    } else {
+      cardEl.querySelector('.title').textContent = result.title;
+      cardEl.addEventListener('click', ()=> openCertificate(name, result));
+    }
+  }
+}
+
+function openCertificate(name, result){
+  const today = new Date();
+  const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+  const reasonLine = result.topChips.length
+    ? `みんなから「${result.topChips.join('」「')}」という声がたくさん集まりました。`
+    : '';
+  document.getElementById('certContent').innerHTML = `
+    <div class="cert-eyebrow">図工鑑賞　名人賞状</div>
+    <div class="cert-name">${escapeHtml(name)}<span class="sama">さん</span></div>
+    <div class="cert-title">あなたは<br>${escapeHtml(result.title)}<br>です</div>
+    <div class="cert-body">${escapeHtml(reasonLine)}<br>クラスの${result.evaluatorCount}人から、あたたかい鑑賞の言葉が届きました。</div>
+    <div class="cert-seal">図工<br>認定</div>
+    <div class="cert-date">${dateStr}</div>
+  `;
+  document.getElementById('certModal').style.display = 'flex';
+}
+
+document.getElementById('closeCert').addEventListener('click', ()=> document.getElementById('certModal').style.display='none');
+document.getElementById('closeCert2').addEventListener('click', ()=> document.getElementById('certModal').style.display='none');
+document.getElementById('printCert').addEventListener('click', ()=> window.print());
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['write','gallery','award'].forEach(t=>{
+      document.getElementById('tab-'+t).style.display = (t===btn.dataset.tab) ? 'block' : 'none';
+    });
+    if(btn.dataset.tab === 'gallery') renderGallery();
+    if(btn.dataset.tab === 'award') renderAwards();
+  });
+});
+
+/* ---------------- settings / roster ---------------- */
+function openSettings(){
+  document.getElementById('settingsOverlay').style.display = 'flex';
+  renderRosterEditor(roster.length ? roster : []);
+}
+document.getElementById('openSettings').addEventListener('click', openSettings);
+document.getElementById('closeSettings').addEventListener('click', ()=> document.getElementById('settingsOverlay').style.display='none');
+document.getElementById('closeSettings2').addEventListener('click', ()=> document.getElementById('settingsOverlay').style.display='none');
+
+function renderRosterEditor(names){
+  const el = document.getElementById('rosterEditor');
+  if(names.length === 0){
+    el.innerHTML = '<p class="lead" style="margin:0;">まだ名前がありません。エクセルを読み込むか、「＋名前を追加」で入力してください。</p>';
+    return;
+  }
+  el.innerHTML = names.map((n,i)=>`
+    <div class="roster-row" data-idx="${i}">
+      <input type="text" value="${escapeHtml(n)}">
+      <button data-remove="${i}">削除</button>
+    </div>`).join('');
+  el.querySelectorAll('[data-remove]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const idx = parseInt(b.dataset.remove);
+      const current = getCurrentRosterFromEditor();
+      current.splice(idx,1);
+      renderRosterEditor(current);
+    });
+  });
+}
+
+function getCurrentRosterFromEditor(){
+  return [...document.querySelectorAll('#rosterEditor .roster-row input')].map(i=>i.value.trim()).filter(v=>v);
+}
+
+document.getElementById('addRosterRow').addEventListener('click', ()=>{
+  const current = getCurrentRosterFromEditor();
+  current.push('');
+  renderRosterEditor(current);
+});
+
+document.getElementById('xlsxInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt)=>{
+    try{
+      const data = new Uint8Array(evt.target.result);
+      const wb = XLSX.read(data, {type:'array'});
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, {header:1});
+      const names = extractNames(rows);
+      if(names.length === 0){
+        document.getElementById('rosterMsg').innerHTML = '<div class="msg warn">名前を見つけられませんでした。手で追加するか、別のファイルをお試しください。</div>';
+      } else {
+        document.getElementById('rosterMsg').innerHTML = `<div class="msg ok">${names.length}件の名前を読み込みました。内容を確認してください。</div>`;
+      }
+      renderRosterEditor(names);
+    }catch(err){
+      document.getElementById('rosterMsg').innerHTML = '<div class="msg warn">読み込みに失敗しました。エクセルファイルを確認してください。</div>';
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+function extractNames(rows){
+  if(!rows.length) return [];
+  let nameColIdx = -1;
+  if(rows[0]){
+    nameColIdx = rows[0].findIndex(c => typeof c === 'string' && /名前|氏名|なまえ/.test(c));
+  }
+  const skipWords = /^(名前|氏名|なまえ|番号|No\.?|組|クラス|学年|性別|出席番号)$/;
+  let names = [];
+  rows.forEach((row, i)=>{
+    if(nameColIdx >= 0){
+      if(i===0) return;
+      const v = row[nameColIdx];
+      if(typeof v === 'string' && v.trim() && !skipWords.test(v.trim())) names.push(v.trim());
+    } else {
+      row.forEach(v=>{
+        if(typeof v === 'string'){
+          const t = v.trim();
+          if(t && !skipWords.test(t) && !/^\d+$/.test(t) && t.length <= 12) names.push(t);
+        }
+      });
+    }
+  });
+  return [...new Set(names)];
+}
+
+document.getElementById('saveRoster').addEventListener('click', async ()=>{
+  const names = getCurrentRosterFromEditor();
+  if(names.length === 0){
+    document.getElementById('rosterMsg').innerHTML = '<div class="msg warn">名前を1件以上入力してください。</div>';
+    return;
+  }
+  const ok = await storeSet('roster_v1', JSON.stringify(names));
+  if(ok){
+    roster = names;
+    populateSelects();
+    renderGallery();
+    renderAwards();
+    document.getElementById('settingsOverlay').style.display = 'none';
+  } else {
+    document.getElementById('rosterMsg').innerHTML = '<div class="msg warn">保存に失敗しました。もう一度お試しください。</div>';
+  }
+});
+
+init();
+</script>
+</body>
+</html>
